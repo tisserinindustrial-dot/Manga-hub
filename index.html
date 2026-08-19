@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MangaHub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08080b;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{border:0;color:inherit;cursor:pointer}
+.app{max-width:560px;margin:auto;min-height:100vh;background:#0d0d12}
+.top{position:sticky;top:0;z-index:10;background:#0d0d12ee;backdrop-filter:blur(12px);padding:12px 14px;border-bottom:1px solid #24242d;display:flex;gap:10px;align-items:center}
+.logo{font-size:22px;font-weight:900;flex:1}.search{background:#191922;border-radius:22px;padding:9px 13px;width:170px;color:#ddd;border:1px solid #292936}
+.feed{padding-bottom:78px}.post{padding:14px;border-bottom:1px solid #25252d}.author{display:flex;align-items:center;gap:10px}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#a85cff,#4c8cff);font-weight:900}.meta{flex:1}.handle{font-size:13px;color:#9d9da9}.follow{background:#a45cff;padding:7px 13px;border-radius:18px;font-weight:800}.content{margin:12px 0}.media{background:#16161e;border-radius:14px;overflow:hidden;min-height:180px;display:grid;place-items:center}.media img,.media video{width:100%;max-height:470px;object-fit:cover}.placeholder{font-size:70px;padding:45px}.actions{display:flex;gap:7px;margin-top:10px}.action{background:#17171f;border-radius:20px;padding:8px 12px}.action.active{background:#54226f}.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);background:#101017f5;border-top:1px solid #292933;display:flex;justify-content:space-around;padding:9px 4px;z-index:20}.tab{background:none;padding:4px 7px;color:#aaa;font-size:11px}.tab b{display:block;font-size:20px}.tab.active{color:#fff}.plus{background:#a45cff!important;border-radius:14px!important;padding:2px 13px!important;font-size:28px!important}.sheet,.modal{display:none;position:fixed;inset:0;background:#0009;z-index:30;align-items:flex-end;justify-content:center}.sheet.open,.modal.open{display:flex}.sheetbox,.modalbox{width:min(560px,100%);background:#121219;border-radius:22px 22px 0 0;padding:18px;max-height:90vh;overflow:auto}.modalbox{border-radius:22px;align-self:center;width:min(500px,94%)}.close{float:right;background:#25252d;border-radius:50%;width:34px;height:34px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.create{background:#1b1b24;border-radius:16px;padding:18px;text-align:center}.create b{font-size:30px;display:block}.field,textarea{width:100%;background:#1a1a22;border:1px solid #30303a;color:#fff;border-radius:12px;padding:12px;margin:7px 0}.primary{width:100%;padding:12px;background:#a45cff;border-radius:12px;font-weight:900;margin-top:8px}.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.gitem{aspect-ratio:1;background:#222;border-radius:8px;overflow:hidden}.gitem img,.gitem video{width:100%;height:100%;object-fit:cover}.hidden{display:none!important}.page{padding:18px}.balance{background:linear-gradient(135deg,#241538,#11152d);border:1px solid #3a2850;border-radius:18px;padding:18px}.empty{text-align:center;color:#92929f;padding:55px 20px}.comment{border-top:1px solid #292933;padding:10px 0}.notice{padding:10px 14px;background:#19151f;color:#d8c5e9;border-bottom:1px solid #30243a;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="logo">MangaHub</div><input id="search" class="search" placeholder="🔎 Rechercher"></header>
+<div id="notice" class="notice hidden"></div>
+<main id="main" class="feed"></main>
+<nav class="tabs">
+<button class="tab active" data-page="home"><b>⌂</b>Accueil</button>
+<button class="tab" data-page="discover"><b>🔥</b>Découvrir</button>
+<button class="tab plus" id="plus">+</button>
+<button class="tab" data-page="saved"><b>🔖</b>Enregistrés</button>
+<button class="tab" data-page="me"><b>👤</b>Moi</button>
+</nav>
+</div>
+
+<div id="sheet" class="sheet"><div class="sheetbox">
+<button class="close" id="closeSheet">✕</button><h2>Créer sur MangaHub</h2>
+<div class="grid">
+<button class="create" data-create="video"><b>🎬</b>Vidéo / Galerie</button>
+<button class="create" data-create="post"><b>📝</b>Publication</button>
+<button class="create" data-create="manga"><b>📚</b>Manga</button>
+</div></div></div>
+
+<div id="videoModal" class="modal"><div class="modalbox">
+<button class="close closeModal">✕</button><h2>🎬 Vidéo / Galerie</h2>
+<input id="mediaInput" class="field" type="file" accept="video/*,image/*" multiple>
+<div id="gallery" class="gallery"></div>
+<input id="soundInput" class="field" type="file" accept="audio/*">
+<audio id="audio" class="hidden" controls></audio>
+<input id="videoTitle" class="field" placeholder="Titre">
+<button id="publishVideo" class="primary">Publier</button>
+</div></div>
+
+<div id="postModal" class="modal"><div class="modalbox">
+<button class="close closeModal">✕</button><h2>📝 Nouvelle publication</h2>
+<textarea id="postText" rows="5" placeholder="Écris quelque chose..."></textarea>
+<button id="publishPost" class="primary">Publier</button>
+</div></div>
+
+<div id="authModal" class="modal"><div class="modalbox">
+<button class="close closeModal">✕</button><h2>Créer votre compte MangaHub</h2>
+<input id="name" class="field" placeholder="Nom d'utilisateur">
+<input id="email" class="field" type="email" placeholder="Adresse e-mail">
+<button id="createAccount" class="primary">Créer mon compte</button>
+<p class="handle">Le compte sera connecté à Supabase lorsque la configuration sera ajoutée.</p>
+</div></div>
+
+<div id="commentsModal" class="modal"><div class="modalbox">
+<button class="close closeModal">✕</button><h2>💬 Commentaires</h2>
+<div id="comments"></div><input id="commentInput" class="field" placeholder="Ajouter un commentaire...">
+<button id="sendComment" class="primary">Envoyer</button>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let state=JSON.parse(localStorage.getItem("mangahub_v7")||'{"posts":[],"saved":[],"following":[],"comments":{},"user":null}');
+const demo=[
+{id:"d1",user:"MangaHub",handle:"@mangahub",title:"Bienvenue sur MangaHub",text:"Découvre et partage tes créations manga.",type:"post",likes:0,saved:false},
+{id:"d2",user:"Créateur Manga",handle:"@createur",title:"Mon nouveau manga",text:"Une nouvelle histoire commence ici 📚",type:"post",likes:0,saved:false}
+];
+let posts=state.posts.length?state.posts:demo;
+function save(){state.posts=posts;localStorage.setItem("mangahub_v7",JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(t){$("notice").textContent=t;$("notice").classList.remove("hidden");clearTimeout(window.tt);window.tt=setTimeout(()=>$("notice").classList.add("hidden"),2200)}
+function openModal(id){$(id).classList.add("open")}
+function closeModals(){document.querySelectorAll(".modal.open").forEach(x=>x.classList.remove("open"))}
+function render(list=posts){
+ const main=$("main");main.innerHTML="";
+ if(!list.length){main.innerHTML='<div class="empty">Aucun résultat.</div>';return}
+ list.forEach(p=>{
+  const liked=!!p.liked,saved=state.saved.includes(p.id);
+  const el=document.createElement("article");el.className="post";
+  el.innerHTML=`<div class="author"><div class="avatar">${esc((p.user||"M").slice(0,1).toUpperCase())}</div><div class="meta"><b>${esc(p.user||"MangaHub")}</b><div class="handle">${esc(p.handle||"@mangahub")}</div></div><button class="follow" data-follow="${esc(p.handle||"@mangahub")}">${state.following.includes(p.handle)?"Suivi":"Suivre"}</button></div>
+  <div class="content"><h3>${esc(p.title||"Publication")}</h3><p>${esc(p.text||"")}</p></div>
+  <div class="media">${p.media?`<${p.mediaType==="video"?"video":"img"} src="${p.media}" ${p.mediaType==="video"?"controls playsinline":""}></${p.mediaType==="video"?"video":"img"}>`:'<div class="placeholder">📖</div>'}</div>
+  <div class="actions">
+  <button class="action ${liked?"active":""}" data-like="${p.id}">❤️ <span>${p.likes||0}</span></button>
+  <button class="action" data-comment="${p.id}">💬 ${state.comments[p.id]?.length||0}</button>
+  <button class="action ${saved?"active":""}" data-save="${p.id}">🔖</button>
+  <button class="action" data-share="${p.id}">↗️</button></div>`;
+  main.appendChild(el)
+ })
+}
+function currentUser(){return state.user}
+$("plus").onclick=()=>openModal("sheet");
+$("closeSheet").onclick=()=>$("sheet").classList.remove("open");
+document.querySelectorAll(".closeModal").forEach(b=>b.onclick=closeModals);
+document.querySelectorAll(".create").forEach(b=>b.onclick=()=>{
+ $("sheet").classList.remove("open");
+ if(b.dataset.create==="video")openModal("videoModal");
+ else if(b.dataset.create==="post")openModal("postModal");
+ else {openModal("postModal");$("postText").value="📚 Nouveau manga : ";}
+});
+document.querySelectorAll(".tab[data-page]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+ const page=b.dataset.page;
+ if(page==="home")render(posts);
+ if(page==="discover")render([...posts].reverse());
+ if(page==="saved")render(posts.filter(p=>state.saved.includes(p.id)));
+ if(page==="me"){ $("main").innerHTML=`<div class="page"><div class="balance"><h2>👤 MangaHub</h2><p>${state.user?esc(state.user.name):"Créer votre compte MangaHub"}</p><h3>Solde</h3><strong>—</strong><p class="handle">Aucun montant affiché tant qu'il n'y a pas de revenus réels.</p></div><br><button class="primary" id="accountBtn">${state.user?"Compte MangaHub":"Créer votre compte MangaHub"}</button></div>`;$("accountBtn").onclick=()=>openModal("authModal")}
+});
+$("search").oninput=e=>{const q=e.target.value.toLowerCase().trim();render(!q?posts:posts.filter(p=>(p.title+" "+p.text+" "+p.user+" "+p.handle).toLowerCase().includes(q)))};
+$("main").onclick=async e=>{
+ const like=e.target.closest("[data-like]"),saveb=e.target.closest("[data-save]"),com=e.target.closest("[data-comment]"),share=e.target.closest("[data-share]"),follow=e.target.closest("[data-follow]");
+ if(like){const p=posts.find(x=>x.id===like.dataset.like);if(p){p.liked=!p.liked;p.likes=Math.max(0,(p.likes||0)+(p.liked?1:-1));save();render()}}
+ if(saveb){const id=saveb.dataset.save;if(state.saved.includes(id))state.saved=state.saved.filter(x=>x!==id);else state.saved.push(id);save();render()}
+ if(com){window.activeComment=com.dataset.comment;openModal("commentsModal");renderComments()}
+ if(share){const p=posts.find(x=>x.id===share.dataset.share);try{await navigator.share({title:p.title,text:p.text})}catch{await navigator.clipboard?.writeText(location.href);toast("Lien copié")}}
+ if(follow){const h=follow.dataset.follow;if(state.following.includes(h))state.following=state.following.filter(x=>x!==h);else state.following.push(h);save();render()}
+};
+function renderComments(){const id=window.activeComment;const arr=state.comments[id]||[];$("comments").innerHTML=arr.length?arr.map(x=>`<div class="comment"><b>${esc(x.user)}</b><br>${esc(x.text)}</div>`).join(""):'<p class="handle">Aucun commentaire.</p>'}
+$("sendComment").onclick=()=>{const t=$("commentInput").value.trim();if(!t)return;const id=window.activeComment;(state.comments[id]??=[]).push({user:state.user?.name||"Lecteur",text:t});$("commentInput").value="";save();renderComments();render()};
+$("createAccount").onclick=()=>{const n=$("name").value.trim(),e=$("email").value.trim();if(!n||!e){toast("Remplis ton nom et ton e-mail");return}state.user={name:n,email:e};save();closeModals();toast("Compte MangaHub créé sur cet appareil");document.querySelector('[data-page="me"]').click()};
+$("mediaInput").onchange=()=>{const files=[...$("mediaInput").files];$("gallery").innerHTML="";files.forEach(f=>{const url=URL.createObjectURL(f),box=document.createElement("div");box.className="gitem";const m=document.createElement(f.type.startsWith("video")?"video":"img");m.src=url;if(m.tagName==="VIDEO"){m.muted=true;m.playsInline=true}box.appendChild(m);$("gallery").appendChild(box)})};
+$("soundInput").onchange=()=>{const f=$("soundInput").files[0];if(f){$("audio").src=URL.createObjectURL(f);$("audio").classList.remove("hidden")}};
+$("publishVideo").onclick=()=>{const f=$("mediaInput").files[0];if(!f){toast("Choisis une vidéo ou une image");return}const url=URL.createObjectURL(f);posts.unshift({id:"p"+Date.now(),user:state.user?.name||"Créateur",handle:"@"+(state.user?.name||"createur").toLowerCase().replace(/\\s+/g,""),title:$("videoTitle").value.trim()||"Nouvelle vidéo",text:"🎵 "+($("soundInput").files[0]?.name||"Son original"),type:"video",media:url,mediaType:f.type.startsWith("video")?"video":"image",likes:0});save();closeModals();$("mediaInput").value="";$("soundInput").value="";$("gallery").innerHTML="";$("audio").classList.add("hidden");render();toast("Publication créée")};
+$("publishPost").onclick=()=>{const t=$("postText").value.trim();if(!t){toast("Écris une publication");return}posts.unshift({id:"p"+Date.now(),user:state.user?.name||"Créateur",handle:"@createur",title:"Nouvelle publication",text:t,type:"post",likes:0});save();closeModals();$("postText").value="";render();toast("Publication créée")};
+render();
+</script>
+</body></html>
